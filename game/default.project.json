@@ -1,0 +1,25 @@
+{
+  "name": "CoinRush",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Remotes": { "$className": "Folder", "Hud": { "$className": "RemoteEvent" } }
+    },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Client": { "$path": "src/client" } } },
+    "Lighting": { "$properties": { "ClockTime": 15, "Brightness": 2.5, "GlobalShadows": true } },
+    "Workspace": {
+      "$properties": { "FallenPartsDestroyHeight": -80 },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [160, 2, 160], "Position": [0, -1, 0], "Color": [0.36, 0.62, 0.38], "Material": "Grass", "TopSurface": "Smooth" }
+      },
+      "Spawn": {
+        "$className": "SpawnLocation",
+        "$properties": { "Anchored": true, "Size": [10, 1, 10], "Position": [0, 0.5, 0], "Color": [0.2, 0.6, 1.0], "Neutral": true, "Duration": 0 }
+      },
+      "Coins": { "$className": "Folder" }
+    }
+  }
+}

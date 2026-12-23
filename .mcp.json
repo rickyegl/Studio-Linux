@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "Roblox_Studio": { "type": "stdio", "command": "/opt/rs/scripts/mcp-stdio.sh", "args": [] }
+  }
+}

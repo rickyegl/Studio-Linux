@@ -1,0 +1,6 @@
+build/
+*.rbxl.lock
+*.log
+*.png
+__pycache__/
+prefix/
