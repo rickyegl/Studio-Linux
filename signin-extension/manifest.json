@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Show Studio sign-in address",
+  "version": "1.0.0",
+  "description": "Shows the roblox-studio-auth: address at the end of a Studio browser sign-in, so you can copy it. Sends nothing anywhere.",
+  "content_scripts": [
+    {
+      "matches": ["https://authorize.roblox.com/*"],
+      "js": ["show.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "show-studio-signin-address@studio-linux",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    },
+    "gecko_android": { "strict_min_version": "128.0" }
+  }
+}

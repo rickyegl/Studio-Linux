@@ -56,6 +56,25 @@ RS_DISPLAY=$DISPLAY /opt/rs/scripts/studio.sh   # on your own screen
 
 The scripts were tested as root. Run Studio as the same user that did the setup.
 
+## Sign in from another device
+
+Studio's **Login via Browser** can be finished in a browser on another device, as long as the final `roblox-studio-auth:` address gets back to the Studio that asked for it. Browsers hide that address when no Studio is installed next to them. The extension in `signin-extension/` shows it in a box with a **Copy** button.
+
+**State: not proven yet.** The extension passed tests against stand-ins for the page. It hasn't run in a real browser, and no sign-in has been finished this way.
+
+What it does: it runs only on `https://authorize.roblox.com`, waits for the server's answer that holds the address, and shows it. It stores and sends nothing. The code is about 60 lines in `signin-extension/show.js`, so read it before you install it.
+
+1. Install `studio-signin-extension.zip` or `.xpi`. They're the same file, and it's **unsigned**:
+   - **Firefox Nightly for Android** (not tested): set `xpinstall.signatures.required` to `false` in `about:config`. In Settings > About Firefox Nightly, tap the logo five times. Then use **Install extension from file** in Settings.
+   - Regular Firefox refuses unsigned extensions. Chrome for Android has no extensions.
+   - **Chrome on a computer** (not tested): unzip it, then use **Load unpacked** in `chrome://extensions` with Developer mode on.
+2. In Studio's sign-in error box, choose **Login via Browser**, and open that same address on your device.
+3. Sign in, tap **Continue** and copy the address from the box.
+4. Run `/opt/rs/scripts/finish_login.sh`, paste the address and press Enter. Studio must still be running.
+5. Remove the extension.
+
+The address works like a one-time password. Give it only to your own Studio.
+
 ## Connect the MCP
 
 1. Sign in to Studio and open a place.
