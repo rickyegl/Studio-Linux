@@ -17,13 +17,13 @@ Tested on 23 December 2026: Ubuntu 24.04, 4 cores, 15 GB of memory, no graphics 
 | Opening a place, MCP tools, playtests in Studio | **Not tested**, because Studio opens nothing until it's signed in |
 | Building a place file with Rojo and testing it with Lune | Works, no Studio or account needed |
 
-### Why sign-in failed on a cloud machine
+### Signing in
 
 - **Quick Sign-in** needs the approving phone on the same network as Studio.
 - **Emailed code** shows a "press and hold" human check, which is for a person to do.
-- **Login via Browser** has to be approved on the same device as Studio. Approved on a phone, it reached Studio, and Roblox answered `Authorization code may not be used from this device`.
+- **Login via Browser** needs the browser on the same machine as Studio.
 
-On a computer you sit at, you can do each of those yourself. Sign-in should work there, but it hasn't been tested. Studio should remember the account after that.
+No sign-in has been completed with this setup yet. Sign in on the computer that runs Studio, where you can do each of those yourself. Studio should remember the account after that.
 
 ## Set up
 
@@ -56,23 +56,16 @@ RS_DISPLAY=$DISPLAY /opt/rs/scripts/studio.sh   # on your own screen
 
 The scripts were tested as root. Run Studio as the same user that did the setup.
 
-## Signing in from another device is refused
+## Browser sign-in helpers
 
-**Don't expect this to work.** On 23 December 2026 a Studio sign-in was approved in a phone's browser and its final `roblox-studio-auth:` address was handed to the Studio that had asked for it:
-
-1. The first try took about two minutes. Roblox answered `Authorization code has expired`.
-2. The second took seconds. Roblox answered `Authorization code may not be used from this device`.
-
-That second answer is a security rule of Roblox's, so this repo doesn't try to get around it. Sign in on the computer that runs Studio instead.
-
-The tools from that test are still here. They may help if you're debugging a browser sign-in on one computer:
+These help you follow Studio's **Login via Browser** on the computer that runs Studio. No sign-in has been completed with them yet.
 
 - `studio/start_login.sh` opens Studio, presses **Login via Browser** and prints the address to open.
-- `studio/finish_login.sh` reads the final address and hands it to that same Studio.
-- `show-studio-signin-address.user.js` shows the final address, which browsers normally hide. It worked in regular Firefox for Android with the Violentmonkey add-on.
+- `studio/finish_login.sh` reads the final `roblox-studio-auth:` address and hands it to that same Studio.
+- `show-studio-signin-address.user.js` shows the final address, which browsers normally hide. It showed the address in regular Firefox for Android with the Violentmonkey add-on.
 - `signin-extension/`, also packed as `studio-signin-extension.zip` and `.xpi`, does the same as an unsigned extension. It passed tests against stand-ins for the page and hasn't run in a real browser.
 
-Both run only on `https://authorize.roblox.com` and store and send nothing. The final address works like a one-time password, so give it only to your own Studio, and remove the script or extension afterwards.
+The script and the extension run only on `https://authorize.roblox.com` and store and send nothing. The final address works like a one-time password, so give it only to your own Studio, and remove the script or extension afterwards.
 
 ## Connect the MCP
 
