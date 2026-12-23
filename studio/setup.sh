@@ -16,6 +16,8 @@ if [ "${1:-studio}" = studio ]; then
   [ -f "$WINEPREFIX/system.reg" ] || wineboot -i
   [ -e /opt/rs/studio/current ] || python3 /opt/rs/scripts/install_studio.py /opt/rs/studio $STUDIO
   ls "$WINEPREFIX/drive_c/Program Files (x86)/Microsoft/EdgeWebView/Application/"*/msedgewebview2.exe >/dev/null 2>&1 || python3 /opt/rs/scripts/install_webview2.py
+  # cloudflared: only needed for `import_login.sh --serve` (paste the cookie over a tunnel). Not fatal if it fails.
+  command -v cloudflared >/dev/null || { curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared && chmod +x /usr/local/bin/cloudflared; } || echo "note: couldn't install cloudflared; only needed for import_login.sh --serve"
   echo "Studio is in. Start it with /opt/rs/scripts/studio.sh"
 fi
 if [ "${1:-tools}" = tools ]; then
