@@ -40,6 +40,18 @@ printf %s 'THE_COOKIE' | studio/import_login.sh --userid 1234567    # or: --file
 - The cookie is read from `--file` or standard input only, never the command line, so it won't show up in your shell history or the process list. It's written encrypted the way Wine stores credentials, and no copy is left on disk.
 - Then start Studio as usual: `/opt/rs/scripts/studio.sh`.
 
+### No shell on the machine? Paste it over a tunnel
+
+If you can't run a command on the machine (so the line above isn't an option), the same script can take the cookie from a web page instead:
+
+```sh
+studio/import_login.sh --serve --userid 1234567
+```
+
+This opens a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) (no Cloudflare account) to a one-field page served only on `127.0.0.1`, and prints a one-time `https://<random>.trycloudflare.com/<long-random-token>` URL. Open it, paste the cookie (you can fill in the user id there too), and it's imported here the same way as above. The page accepts one successful paste, then the tunnel and server shut down. Needs `cloudflared` on the machine (`setup.sh studio` installs it; the script prints how to get it if it's missing).
+
+Because that URL briefly accepts a live session credential over the public internet, keep the window short: run `--serve` only when you're ready to paste, use the full URL with its token, close it as soon as it says it's done, and revoke the cookie afterward (below). The URL isn't guessable, is served only over the tunnel's HTTPS, and takes exactly one paste, but treat it as sensitive all the same.
+
 ### Where to get the cookie, and keep it safe
 
 The value is the `.ROBLOSECURITY` cookie for `roblox.com`. On a device where you're signed in:
@@ -68,6 +80,7 @@ If your network only allows listed sites, allow:
 | `dl.winehq.org` | Wine |
 | `msedge.api.cdp.microsoft.com`, `*.dl.delivery.mp.microsoft.com` | WebView2, for the sign-in window |
 | `*.px-cloud.net`, `*.px-cdn.net`, `*.pxchk.net`, `*.px-client.net` | Roblox's human check |
+| `github.com`, `*.githubusercontent.com`, `*.trycloudflare.com`, `*.argotunnel.com` | `cloudflared`, only for `import_login.sh --serve` |
 | Ubuntu's package servers, crates.io | Everything else |
 
 ## Run Studio

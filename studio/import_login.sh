@@ -4,20 +4,55 @@
 # The cookie is read from --file or standard input, never the command line. It is as sensitive as a password:
 # it is not printed or logged, and its temp copy is removed on exit. Revoke it (roblox.com) when you're done.
 # usage: import_login.sh --userid N --file cookie.txt   |   printf %s "$COOKIE" | import_login.sh --userid N
+#        import_login.sh --serve [--userid N]   : no shell on this box? paste the cookie over a Cloudflare tunnel
 . "$(dirname "$(readlink -f "$0")")/env.sh"
 umask 077
 
-USERID= FILE= LOOKUP=
+USERID= FILE= LOOKUP= SERVE=
 while [ $# -gt 0 ]; do
   case "$1" in
     --userid) USERID=$2; shift 2;;
     --file) FILE=$2; shift 2;;
     --lookup) LOOKUP=1; shift;;          # fetch the user id from the cookie (one HTTPS read to roblox.com)
-    -h|--help) sed -n '2,6p' "$0"; exit 0;;
+    --serve) SERVE=1; shift;;            # no shell on this box? open a Cloudflare tunnel and paste the cookie on the web
+    -h|--help) sed -n '2,7p' "$0"; exit 0;;
     *) echo "unknown option: $1" >&2; exit 2;;
   esac
 done
 [ -z "$USERID" ] && USERID=${RS_USERID:-}
+SELF=$(readlink -f "$0"); HERE=$(dirname "$SELF")
+
+# --serve: for a machine you can't open a shell on. Opens a Cloudflare Quick Tunnel (no account) to a one-field
+# page served only on 127.0.0.1; you paste the cookie there once, it's imported here, then the tunnel closes.
+if [ -n "$SERVE" ]; then
+  if ! command -v cloudflared >/dev/null; then
+    echo "cloudflared isn't installed. Install the Quick Tunnel client, then re-run with --serve:" >&2
+    echo "  sudo curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared && sudo chmod +x /usr/local/bin/cloudflared" >&2
+    echo "  (or: bash $HERE/setup.sh studio, which now installs it)" >&2
+    exit 1
+  fi
+  TOKEN=$(python3 -c 'import secrets;print(secrets.token_urlsafe(24))')
+  PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
+  PASS=; [ -n "$USERID" ] && PASS="--userid $USERID"; [ -n "$LOOKUP" ] && PASS="$PASS --lookup"
+  LOG=$(mktemp); trap 'kill $SRV $CF 2>/dev/null; rm -f "$LOG"' EXIT
+  python3 -I "$HERE/import_serve.py" --script "$SELF" --port "$PORT" --token "$TOKEN" $PASS & SRV=$!
+  for i in $(seq 50); do kill -0 $SRV 2>/dev/null || { echo "server failed to start" >&2; exit 1; }; \
+    ss -ltn 2>/dev/null | grep -q "127.0.0.1:$PORT " && break; sleep 0.2; done
+  cloudflared tunnel --url "http://127.0.0.1:$PORT" --no-autoupdate > "$LOG" 2>&1 & CF=$!
+  URL=
+  for i in $(seq 60); do
+    URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG" | grep -vi '^https://api\.' | head -1)
+    [ -n "$URL" ] && break; kill -0 $CF 2>/dev/null || break; sleep 1
+  done
+  [ -z "$URL" ] && { echo "The Cloudflare tunnel didn't come up. Its log:" >&2; tail -5 "$LOG" >&2; exit 1; }
+  echo "Open this once, paste your cookie, and it signs Studio in here:"
+  echo "  $URL/$TOKEN"
+  echo "(Leave this running. It closes itself after one successful paste. Ctrl-C to stop early.)"
+  wait $SRV; RC=$?
+  kill $CF 2>/dev/null
+  [ "$RC" = 0 ] && echo "Done. Start Studio with: $RS/scripts/studio.sh" || echo "Stopped without importing." >&2
+  exit $RC
+fi
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 if [ -n "$FILE" ]; then cat -- "$FILE" > "$T/cookie"; else [ -t 0 ] && { echo "Paste the .ROBLOSECURITY cookie, then Ctrl-D:" >&2; }; cat > "$T/cookie"; fi
