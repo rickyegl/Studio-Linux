@@ -66,12 +66,13 @@ What it does: it runs only on `https://authorize.roblox.com`, waits for the serv
 
 1. Install `studio-signin-extension.zip` or `.xpi`. They're the same file, and it's **unsigned**:
    - **Firefox Nightly for Android** (not tested): set `xpinstall.signatures.required` to `false` in `about:config`. In Settings > About Firefox Nightly, tap the logo five times. Then use **Install extension from file** in Settings.
-   - Regular Firefox refuses unsigned extensions. Chrome for Android has no extensions.
+   - **Regular Firefox for Android** (not tested): it refuses unsigned extensions, so use `show-studio-signin-address.user.js` with the Violentmonkey add-on instead. Install Violentmonkey, then open the raw file in Firefox and confirm. A green strip on Roblox's page shows that it's running.
+   - Chrome for Android has no extensions, and a `javascript:` bookmark showed nothing when tried there.
    - **Chrome on a computer** (not tested): unzip it, then use **Load unpacked** in `chrome://extensions` with Developer mode on.
 2. Run `/opt/rs/scripts/start_login.sh`. It opens Studio, presses **Login via Browser** and prints the address to open on your device.
 3. Sign in, tap **Continue** and copy the address from the box.
 4. Run `/opt/rs/scripts/finish_login.sh`, paste the address and press Enter. Studio must still be running.
-5. Remove the extension.
+5. Remove the extension, or the script and Violentmonkey.
 
 The address works like a one-time password. Give it only to your own Studio.
 
