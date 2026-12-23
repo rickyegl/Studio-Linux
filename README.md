@@ -21,7 +21,7 @@ Tested on 23 December 2026: Ubuntu 24.04, 4 cores, 15 GB of memory, no graphics 
 
 - **Quick Sign-in** needs the approving phone on the same network as Studio.
 - **Emailed code** shows a "press and hold" human check, which is for a person to do.
-- **Login via Browser** needs the browser on the same machine as Studio.
+- **Login via Browser** has to be approved on the same device as Studio. Approved on a phone, it reached Studio, and Roblox answered `Authorization code may not be used from this device`.
 
 On a computer you sit at, you can do each of those yourself. Sign-in should work there, but it hasn't been tested. Studio should remember the account after that.
 
@@ -56,25 +56,23 @@ RS_DISPLAY=$DISPLAY /opt/rs/scripts/studio.sh   # on your own screen
 
 The scripts were tested as root. Run Studio as the same user that did the setup.
 
-## Sign in from another device
+## Signing in from another device is refused
 
-Studio's **Login via Browser** can be finished in a browser on another device, as long as the final `roblox-studio-auth:` address gets back to the Studio that asked for it. Browsers hide that address when no Studio is installed next to them. The extension in `signin-extension/` shows it in a box with a **Copy** button.
+**Don't expect this to work.** On 23 December 2026 a Studio sign-in was approved in a phone's browser and its final `roblox-studio-auth:` address was handed to the Studio that had asked for it:
 
-**State: not proven yet.** The extension passed tests against stand-ins for the page. It hasn't run in a real browser, and no sign-in has been finished this way.
+1. The first try took about two minutes. Roblox answered `Authorization code has expired`.
+2. The second took seconds. Roblox answered `Authorization code may not be used from this device`.
 
-What it does: it runs only on `https://authorize.roblox.com`, waits for the server's answer that holds the address, and shows it. It stores and sends nothing. The code is about 60 lines in `signin-extension/show.js`, so read it before you install it.
+That second answer is a security rule of Roblox's, so this repo doesn't try to get around it. Sign in on the computer that runs Studio instead.
 
-1. Install `studio-signin-extension.zip` or `.xpi`. They're the same file, and it's **unsigned**:
-   - **Firefox Nightly for Android** (not tested): set `xpinstall.signatures.required` to `false` in `about:config`. In Settings > About Firefox Nightly, tap the logo five times. Then use **Install extension from file** in Settings.
-   - **Regular Firefox for Android** (not tested): it refuses unsigned extensions, so use `show-studio-signin-address.user.js` with the Violentmonkey add-on instead. Install Violentmonkey, then open the raw file in Firefox and confirm. A green strip on Roblox's page shows that it's running.
-   - Chrome for Android has no extensions, and a `javascript:` bookmark showed nothing when tried there.
-   - **Chrome on a computer** (not tested): unzip it, then use **Load unpacked** in `chrome://extensions` with Developer mode on.
-2. Run `/opt/rs/scripts/start_login.sh`. It opens Studio, presses **Login via Browser** and prints the address to open on your device.
-3. Sign in, tap **Continue** and copy the address from the box.
-4. Run `/opt/rs/scripts/finish_login.sh`, paste the address and press Enter. Studio must still be running.
-5. Remove the extension, or the script and Violentmonkey.
+The tools from that test are still here. They may help if you're debugging a browser sign-in on one computer:
 
-The address works like a one-time password. Give it only to your own Studio.
+- `studio/start_login.sh` opens Studio, presses **Login via Browser** and prints the address to open.
+- `studio/finish_login.sh` reads the final address and hands it to that same Studio.
+- `show-studio-signin-address.user.js` shows the final address, which browsers normally hide. It worked in regular Firefox for Android with the Violentmonkey add-on.
+- `signin-extension/`, also packed as `studio-signin-extension.zip` and `.xpi`, does the same as an unsigned extension. It passed tests against stand-ins for the page and hasn't run in a real browser.
+
+Both run only on `https://authorize.roblox.com` and store and send nothing. The final address works like a one-time password, so give it only to your own Studio, and remove the script or extension afterwards.
 
 ## Connect the MCP
 
